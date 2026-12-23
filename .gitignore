@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# PyInstaller build artifacts (publish binaries via GitHub Releases)
+build/
+dist/
+*.spec
+
+# Runtime logs
+*.log
+*.log.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

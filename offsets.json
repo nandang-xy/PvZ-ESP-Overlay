@@ -1,0 +1,186 @@
+{
+  "_comment": "单机版《植物大战僵尸》(PvZ) 外部红框 ESP 配置文件。所有十六进制偏移均支持 \"0x...\" 字符串或十进制整数，可通过 Cheat Engine 验证后直接修改。",
+  "active_profile": "pvz_goty_1_2_0_1096",
+  "render": {
+    "target_fps": 60,
+    "box_enabled": true,
+    "box_color_rgb": [255, 0, 0],
+    "box_thickness": 2,
+    "only_when_focused": false,
+    "tracer_enabled": true,
+    "tracer_anchor_x_ratio": 0.5,
+    "tracer_anchor_y": 8,
+    "tracer_dot_radius": 4,
+    "tracer_thickness": 1,
+    "tracer_color_rgb": [255, 0, 0]
+  },
+  "logging": {
+    "enabled": false,
+    "level": "DEBUG",
+    "file": "pvz-esp-overlay.log",
+    "diagnostic_interval_sec": 2.0,
+    "sample_zombies_limit": 5,
+    "log_filtered_samples": 3
+  },
+  "profiles": {
+    "pvz_1_0_0_1051": {
+      "_note": "适用于 PC 原版 / 常见简体中文原版 1.0.0.1051 (PlantsVsZombies.exe)。若你的本地版本偏移不同，请用 Cheat Engine 验证后修改。",
+      "process_names": ["PlantsVsZombies.exe"],
+      "window_titles": ["Plants vs. Zombies", "植物大战僵尸"],
+      "window_classes": ["MainWindow"],
+
+      "use_module_base": false,
+      "base_address": "0x6A9EC0",
+      "_base_address_note": "静态基址 gLawnApp。等价于 PlantsVsZombies.exe + 0x2A9EC0（将 use_module_base 改为 true 并把 base_address 改为 0x2A9EC0 即可兼容 ASLR）。",
+
+      "board_offsets": ["0x768"],
+      "_board_offsets_note": "指针链：[base_address] -> LawnApp，再 +0x768 读出当前对局 Board 指针（主菜单无对局时为 0）。",
+
+      "zombie_array_offset": "0x90",
+      "zombie_max_used_offset": "0x94",
+      "_zombie_array_note": "Board 内 DataArray<Zombie>：+0x90 为数组首地址 mBlock，+0x94 为最大已用槽位数 mMaxUsedCount。",
+
+      "zombie_stride": "0x15C",
+      "zombie_data_id_offset": "0x158",
+      "_zombie_data_id_note": "DataArray 槽位末尾 4 字节为 mID（高 16 位为 0 表示空槽位/已回收）。设为 null 可跳过此校验。",
+
+      "zombie_coord_type": "float",
+      "zombie_x_offset": "0x2C",
+      "zombie_y_offset": "0x30",
+      "zombie_altitude_offset": "0x34",
+      "_zombie_coord_note": "float 坐标（平滑）：+0x2C / +0x30，腾空高度 mAltitude 在 +0x34；也可改 zombie_coord_type 为 int 并使用 +0x08 / +0x0C。",
+
+      "zombie_is_dead_offset": "0xEC",
+      "zombie_status_offset": "0x28",
+      "dying_statuses": [1, 2, 3],
+      "_zombie_state_note": "+0xEC (byte != 0) 表示已消失/死亡；+0x28 为僵尸状态枚举，1/2/3 对应倒地/烧焦/碾压等死亡动画阶段。设 zombie_status_offset 为 null 可关闭状态过滤。",
+
+      "use_hurtbox": true,
+      "hurtbox_x_offset": "0x8C",
+      "hurtbox_y_offset": "0x90",
+      "hurtbox_w_offset": "0x94",
+      "hurtbox_h_offset": "0x98",
+      "_hurtbox_note": "僵尸受击判定框 mZombieRect（相对 x/y 的偏移和宽高），配合 box_padding 向外扩展以完整包住头、手臂与脚步。若关闭 use_hurtbox，则自动回退到 fallback_box。",
+
+      "box_padding": {
+        "left": 18,
+        "top": 16,
+        "right": 18,
+        "bottom": 6
+      },
+
+      "fallback_box": {
+        "offset_x": 18,
+        "offset_y": -16,
+        "width": 78,
+        "height": 137
+      },
+
+      "logical_width": 800,
+      "logical_height": 600,
+      "max_slots_cap": 1024
+    },
+
+    "pvz_goty_1_2_0_1073": {
+      "_note": "适用于 Steam/Origin 年度版 GOTY 1.2.0.1073（常见进程名 popcapgame1.exe）。年度版小版本众多，使用前建议用 Cheat Engine 核对基址与结构体步长。",
+      "process_names": ["popcapgame1.exe", "PlantsVsZombies.exe"],
+      "window_titles": ["Plants vs. Zombies", "植物大战僵尸"],
+      "window_classes": ["MainWindow"],
+
+      "use_module_base": false,
+      "base_address": "0x729670",
+      "_base_address_note": "GOTY 1.2.0.1073 常见基址（等价于 popcapgame1.exe + 0x329670）。请以 CE 实测为准。",
+
+      "board_offsets": ["0x868"],
+      "zombie_array_offset": "0xA8",
+      "zombie_max_used_offset": "0xAC",
+
+      "zombie_stride": "0x168",
+      "zombie_data_id_offset": "0x164",
+
+      "zombie_coord_type": "float",
+      "zombie_x_offset": "0x2C",
+      "zombie_y_offset": "0x30",
+      "zombie_altitude_offset": "0x34",
+
+      "zombie_is_dead_offset": "0xEC",
+      "zombie_status_offset": "0x28",
+      "dying_statuses": [1, 2, 3],
+
+      "use_hurtbox": true,
+      "hurtbox_x_offset": "0x8C",
+      "hurtbox_y_offset": "0x90",
+      "hurtbox_w_offset": "0x94",
+      "hurtbox_h_offset": "0x98",
+
+      "box_padding": {
+        "left": 18,
+        "top": 16,
+        "right": 18,
+        "bottom": 6
+      },
+
+      "fallback_box": {
+        "offset_x": 18,
+        "offset_y": -16,
+        "width": 78,
+        "height": 137
+      },
+
+      "logical_width": 800,
+      "logical_height": 600,
+      "max_slots_cap": 1024
+    },
+
+    "pvz_goty_1_2_0_1096": {
+      "_note": "适用于年度版 GOTY 1.2.0.1096（常见中文年度版）。请以 Cheat Engine 实测为准。",
+      "process_names": ["popcapgame1.exe", "PlantsVsZombies.exe"],
+      "window_titles": ["Plants vs. Zombies", "植物大战僵尸"],
+      "window_classes": ["MainWindow"],
+
+      "use_module_base": false,
+      "base_address": "0x731C50",
+      "_base_address_note": "GOTY 1.2.0.1096 常见基址（等价于模块基址 + 0x331C50）。",
+
+      "board_offsets": ["0x868"],
+      "zombie_array_offset": "0xA8",
+      "zombie_max_used_offset": "0xAC",
+
+      "zombie_stride": "0x168",
+      "zombie_data_id_offset": "0x164",
+
+      "zombie_coord_type": "float",
+      "zombie_x_offset": "0x2C",
+      "zombie_y_offset": "0x30",
+      "zombie_altitude_offset": "0x34",
+
+      "zombie_is_dead_offset": "0xEC",
+      "zombie_status_offset": "0x28",
+      "dying_statuses": [1, 2, 3],
+
+      "use_hurtbox": true,
+      "hurtbox_x_offset": "0x8C",
+      "hurtbox_y_offset": "0x90",
+      "hurtbox_w_offset": "0x94",
+      "hurtbox_h_offset": "0x98",
+
+      "box_padding": {
+        "left": 18,
+        "top": 16,
+        "right": 18,
+        "bottom": 6
+      },
+
+      "fallback_box": {
+        "offset_x": 18,
+        "offset_y": -16,
+        "width": 78,
+        "height": 137
+      },
+
+      "logical_width": 800,
+      "logical_height": 600,
+      "max_slots_cap": 1024
+    }
+  }
+}
